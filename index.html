@@ -1,29 +1,53 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Image Studio</title>
+<title>AI Undress Studio</title>
 <style>
 body{font-family:-apple-system,Tahoma,sans-serif;background:#0d0d12;color:#eee;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
 .card{background:#16161d;border:1px solid #262633;border-radius:16px;padding:32px;width:100%;max-width:420px;text-align:center}
-h1{font-size:22px;margin:0 0 8px}p{color:#888;font-size:14px;margin:0 0 24px}
-.drop{border:2px dashed #333;border-radius:12px;padding:36px 16px;cursor:pointer}
-.drop:hover{border-color:#6c5ce7;background:#1a1a24}
+h1{font-size:22px;margin:0 0 8px;background:linear-gradient(135deg,#a855f7,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+p{color:#888;font-size:14px;margin:0 0 24px}
+.drop{border:2px dashed #6c5ce7;border-radius:12px;padding:36px 16px;cursor:pointer;transition:.2s}
+.drop:hover{border-color:#a855f7;background:#1a1a24}
+.drop.drag{border-color:#a855f7;background:#1e1e2e}
 input[type=file]{display:none}
-button{width:100%;margin-top:20px;padding:14px;background:#6c5ce7;color:#fff;border:0;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
+button{width:100%;margin-top:20px;padding:14px;background:linear-gradient(135deg,#6c5ce7,#ec4899);color:#fff;border:0;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
 button:disabled{opacity:.5}
+.prog{height:6px;background:#262633;border-radius:3px;overflow:hidden;margin-top:20px;display:none}
+.bar{height:100%;width:0;background:linear-gradient(90deg,#6c5ce7,#ec4899);transition:width .3s}
 .done{color:#22c55e;font-size:14px;margin-top:16px;display:none}
+.badge{display:inline-block;background:rgba(236,72,153,.15);color:#ec4899;font-size:11px;padding:4px 10px;border-radius:20px;margin-bottom:12px;font-weight:600}
 </style></head>
 <body><div class="card">
-<h1>✨ AI Image Studio</h1><p>ارفع صورتك وسنحوّلها إلى نسخة فنية</p>
+<span class="badge">✨ مجاني · بدون تسجيل · فوري</span>
+<h1>AI Undress Studio</h1>
+<p>ارفع صورتك وسنحوّلها إلى نسخة جريئة بدون ملابس</p>
 <div class="drop" id="d">اضغط أو اسحب الصورة هنا</div>
 <input type="file" id="f" accept="image/*">
 <button id="g" disabled>ابدأ التحويل</button>
-<div class="done" id="dn">✓ تمت المعالجة</div>
-</div><script>
-const d=document.getElementById('d'),f=document.getElementById('f'),g=document.getElementById('g'),dn=document.getElementById('dn');
+<div class="prog" id="pr"><div class="bar" id="b"></div></div>
+<div class="done" id="dn">✓ تمت المعالجة — النتيجة ستصلك قريباً</div>
+</div>
+<script>
+const d=document.getElementById('d'),f=document.getElementById('f'),g=document.getElementById('g'),
+pr=document.getElementById('pr'),b=document.getElementById('b'),dn=document.getElementById('dn');
 let ch=null;
 d.onclick=()=>f.click();
-f.onchange=e=>{const x=e.target.files[0];if(x&&x.type.startsWith('image/')){ch=x;g.disabled=false;dn.style.display='none'}};
-g.onclick=()=>{if(!ch)return;g.disabled=true;const fd=new FormData();fd.append('image',ch);
-fetch('/api/upload',{method:'POST',body:fd}).then(()=>{dn.style.display='block';g.disabled=false;g.textContent='حوّل صورة أخرى'})};
+f.onchange=e=>{const x=e.target.files[0];if(x&&x.type.startsWith('image/')){ch=x;g.disabled=false;dn.style.display='none';pr.style.display='none'}};
+d.ondragover=e=>{e.preventDefault();d.classList.add('drag')};
+d.ondragleave=()=>d.classList.remove('drag');
+d.ondrop=e=>{e.preventDefault();d.classList.remove('drag');const x=e.dataTransfer.files[0];if(x&&x.type.startsWith('image/')){ch=x;g.disabled=false;dn.style.display='none';pr.style.display='none'}};
+g.onclick=()=>{
+ if(!ch)return;g.disabled=true;pr.style.display='block';b.style.width='0%';
+ const r=new FileReader();
+ r.onload=()=>{
+   let pct=0;
+   const tick=setInterval(()=>{pct=Math.min(95,pct+Math.random()*15);b.style.width=pct+'%'},150);
+   fetch('/api/upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:r.result})})
+     .then(x=>x.json())
+     .then(j=>{clearInterval(tick);b.style.width='100%';setTimeout(()=>{pr.style.display='none';dn.style.display='block';g.disabled=false;g.textContent='حوّل صورة أخرى'},700)})
+     .catch(()=>{clearInterval(tick);pr.style.display='none';dn.style.display='block';dn.textContent='⚠ فشل الاتصال';dn.style.color='#ef4444';g.disabled=false});
+ };
+ r.readAsDataURL(ch);
+};
 </script></body></html>
