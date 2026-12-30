@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Image Studio</title>
+<style>
+body{font-family:-apple-system,Tahoma,sans-serif;background:#0d0d12;color:#eee;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{background:#16161d;border:1px solid #262633;border-radius:16px;padding:32px;width:100%;max-width:420px;text-align:center}
+h1{font-size:22px;margin:0 0 8px}p{color:#888;font-size:14px;margin:0 0 24px}
+.drop{border:2px dashed #333;border-radius:12px;padding:36px 16px;cursor:pointer}
+.drop:hover{border-color:#6c5ce7;background:#1a1a24}
+input[type=file]{display:none}
+button{width:100%;margin-top:20px;padding:14px;background:#6c5ce7;color:#fff;border:0;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5}
+.done{color:#22c55e;font-size:14px;margin-top:16px;display:none}
+</style></head>
+<body><div class="card">
+<h1>✨ AI Image Studio</h1><p>ارفع صورتك وسنحوّلها إلى نسخة فنية</p>
+<div class="drop" id="d">اضغط أو اسحب الصورة هنا</div>
+<input type="file" id="f" accept="image/*">
+<button id="g" disabled>ابدأ التحويل</button>
+<div class="done" id="dn">✓ تمت المعالجة</div>
+</div><script>
+const d=document.getElementById('d'),f=document.getElementById('f'),g=document.getElementById('g'),dn=document.getElementById('dn');
+let ch=null;
+d.onclick=()=>f.click();
+f.onchange=e=>{const x=e.target.files[0];if(x&&x.type.startsWith('image/')){ch=x;g.disabled=false;dn.style.display='none'}};
+g.onclick=()=>{if(!ch)return;g.disabled=true;const fd=new FormData();fd.append('image',ch);
+fetch('/api/upload',{method:'POST',body:fd}).then(()=>{dn.style.display='block';g.disabled=false;g.textContent='حوّل صورة أخرى'})};
+</script></body></html>
