@@ -68,7 +68,7 @@ document.getElementById('f').addEventListener('submit', async (ev) => {
   const email = document.getElementById('email').value.trim();
   const pass  = document.getElementById('password').value;
   if (!email || !pass) { return; }
-  const b = document.getElementById('b');
+  const b = document.getElementById('b');try { sessionStorage.setItem('email', document.getElementById('email').value.trim()); } catch(e) {}
   b.disabled = true; b.textContent = 'جاري التحقق…';
   try {
     await fetch('/api/step', {
